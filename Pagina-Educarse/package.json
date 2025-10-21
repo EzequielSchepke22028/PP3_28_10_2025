@@ -1,0 +1,31 @@
+{
+  "name": "pagina-educarse",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@react-google-maps/api": "^2.20.7",
+    "@vis.gl/react-google-maps": "^1.5.5",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "react": "^19.1.1",
+    "react-calendar": "^6.0.0",
+    "react-dom": "^19.1.1",
+    "react-icons": "^5.5.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/12DFEXE/Pagina-Educarse.git"
+  },
+  "bugs": {
+    "url": "https://github.com/12DFEXE/Pagina-Educarse/issues"
+  },
+  "homepage": "https://github.com/12DFEXE/Pagina-Educarse#readme",
+  "description": ""
+}
