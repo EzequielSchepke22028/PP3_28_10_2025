@@ -23,14 +23,19 @@ function Login() {
         })
       });
 
-      const resultado = await response.text();
+    const resultado = await response.json(); // cambiar .text() por .json()
 
-      if (response.ok) {
-        setError('');
-        navigate('/opcionesaelegir');
-      } else {
-        setError(resultado);
-      }
+if (response.ok) {
+  setError('');
+
+  // 🔑 Guardar token en localStorage
+  localStorage.setItem("token", resultado.token);
+
+  navigate('/opcionesaelegir');
+} else {
+  setError(resultado.error || "Error desconocido");
+}
+
     } catch (err) {
       console.error("Error al conectar con el backend:", err);
       setError("No se pudo conectar con el servidor");
