@@ -12,29 +12,31 @@ function Login() {
     e.preventDefault();
 
     try {
+      // ✅ URL CORREGIDA: /api/login en lugar de /api/auth/login
       const response = await fetch("http://localhost:3000/api/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          username: usuario,
+          username: usuario,    // username (no email)
           password: clave
         })
       });
 
-    const resultado = await response.json(); // cambiar .text() por .json()
+      const resultado = await response.json();
 
-if (response.ok) {
-  setError('');
-
-  // 🔑 Guardar token en localStorage
-  localStorage.setItem("token", resultado.token);
-
-  navigate('/opcionesaelegir');
-} else {
-  setError(resultado.error || "Error desconocido");
-}
+      if (response.ok) {
+        setError('');
+        
+        // 🔑 Guardar token en localStorage
+        localStorage.setItem("token", resultado.token);
+        console.log('✅ Token guardado:', resultado.token);
+        
+        navigate('/opcionesaelegir');
+      } else {
+        setError(resultado.message || "Error desconocido");
+      }
 
     } catch (err) {
       console.error("Error al conectar con el backend:", err);
@@ -52,9 +54,8 @@ if (response.ok) {
   return (
     <div className="login-wrapper">
       <video autoPlay muted loop className="background-video">
-      <source src="/imagenes/VIDEO ESTUDIANTES DE FONDO.mp4" type="video/mp4" />
+        <source src="/imagenes/VIDEO ESTUDIANTES DE FONDO.mp4" type="video/mp4" />
       </video>
-
 
       <div className="login-panel">
         <h2>Acceso Campus IFTS</h2>
@@ -81,7 +82,6 @@ if (response.ok) {
           <p className="registro-texto">
             <a href="/registro">¿No tiene usuario? Regístrese aquí</a>
           </p>
-
           
           <p className="button">
             <button type="submit">Ingresar</button>
