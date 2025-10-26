@@ -1,8 +1,7 @@
 import React from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 
-import NavbarInstitucional from './NavbarInstitucional'; // ✅ menú institucional global
-
+import NavbarInstitucional from './NavbarInstitucional';
 import Login from './Login';
 import Donde from './Donde';
 import SobreIFTS from './SobreIFTS';
@@ -19,18 +18,15 @@ import OpcionesAElegir from './OpcionesAElegir';
 import Formulario from './Formulario';
 import Chatbot from './Chatbot';
 import Institucionalinicio from './Institucional-Inicio';
+import TablaDeNotas from './TablaDeNotas';
 
 function App() {
   const location = useLocation();
-
-
-
   const showChatbot = location.pathname !== '/';
-  
 
   return (
     <>
-      <NavbarInstitucional /> {/* ✅ aparece siempre arriba */}
+      <NavbarInstitucional />
 
       <Routes>
         <Route path="/" element={<Institucionalinicio />} />
@@ -46,9 +42,9 @@ function App() {
         <Route path="/Informatica" element={<Informatica />} />
         <Route path="/Administracion" element={<Administracion />} />
         <Route path="/Economia" element={<Economia />} />
-        <Route path="Idiomas" element={<Idiomas />} />
+        <Route path="/Idiomas" element={<Idiomas />} />
         <Route path="/Derecho" element={<Derecho />} />
-
+        <Route path="/notas" element={<TablaDeNotas />} />
       </Routes>
 
       {showChatbot && <Chatbot />}

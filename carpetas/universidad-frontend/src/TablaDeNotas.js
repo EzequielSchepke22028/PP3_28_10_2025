@@ -1,49 +1,121 @@
 import React, { useState, useEffect } from "react";
 import "./TablaDeNotas.css";
-import * as XLSX from "xlsx";
 
 function TablaDeNotas() {
-  const [materias, setMaterias] = useState([]);
+  console.log("🎯 COMPONENTE TablaDeNotas CARGADO");
+
+  const [materias, setMaterias] = useState([
+    { id: 101, anio: 1, correlativas: "-", nombre: "Matemática", nota: "", estado: "", condicion: "" },
+    { id: 102, anio: 1, correlativas: "-", nombre: "Lógica", nota: "", estado: "", condicion: "" },
+    { id: 103, anio: 1, correlativas: "-", nombre: "Introducción a la Programación", nota: "", estado: "", condicion: "" },
+    { id: 104, anio: 1, correlativas: "-", nombre: "Arquitectura de Computadoras", nota: "", estado: "", condicion: "" },
+    { id: 105, anio: 1, correlativas: "-", nombre: "Inglés Técnico I", nota: "", estado: "", condicion: "" },    
+    { id: 106, anio: 1, correlativas: "-", nombre: "Práctica Profesionalizante I", nota: "", estado: "", condicion: "" },
+    { id: 201, anio: 2, correlativas: "101, 103", nombre: "Programación I", nota: "", estado: "", condicion: "" },
+    { id: 202, anio: 2, correlativas: "101", nombre: "Estadística", nota: "", estado: "", condicion: "" },        
+    { id: 203, anio: 2, correlativas: "104", nombre: "Sistemas Operativos", nota: "", estado: "", condicion: "" }, 
+    { id: 204, anio: 2, correlativas: "102", nombre: "Bases de Datos", nota: "", estado: "", condicion: "" },      
+    { id: 205, anio: 2, correlativas: "105", nombre: "Inglés Técnico II", nota: "", estado: "", condicion: "" }, 
+    { id: 206, anio: 2, correlativas: "106", nombre: "Práctica Profesionalizante II", nota: "", estado: "", condicion: "" },
+    { id: 301, anio: 3, correlativas: "201", nombre: "Programación II", nota: "", estado: "", condicion: "" },    
+    { id: 302, anio: 3, correlativas: "204", nombre: "Análisis de Sistemas", nota: "", estado: "", condicion: "" },
+    { id: 303, anio: 3, correlativas: "203", nombre: "Redes y Comunicaciones", nota: "", estado: "", condicion: "" },
+    { id: 304, anio: 3, correlativas: "202", nombre: "Gestión de Proyectos", nota: "", estado: "", condicion: "" },
+    { id: 305, anio: 3, correlativas: "205", nombre: "Inglés Técnico III", nota: "", estado: "", condicion: "" },
+    { id: 306, anio: 3, correlativas: "206", nombre: "Práctica Profesionalizante III", nota: "", estado: "", condicion: "" },
+  ]);
+
   const [modoEdicion, setModoEdicion] = useState({});
 
-  const token = localStorage.getItem("token"); // Token del login
+  // Función para CARGAR notas desde MongoDB
+  const cargarNotasDesdeBackend = async () => {
+    try {
+      console.log('🎯 Cargando notas desde MongoDB...');
+      
+      const response = await fetch('http://localhost:3000/api/test-cargar-notas', {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
 
-  // Traer materias desde backend al cargar
-  useEffect(() => {
-    const obtenerMaterias = async () => {
-      try {
-        const response = await fetch("http://localhost:3000/api/materias", {
-          headers: { Authorization: `Bearer ${token}` }
+      const result = await response.json();
+      console.log('🎯 Notas cargadas:', result);
+
+      if (result.success) {
+        // Actualizar las materias con las notas guardadas
+        const notasGuardadas = result.data;
+        const materiasActualizadas = materias.map(materia => {
+          const notaGuardada = notasGuardadas.find(nota => nota.materia === materia.nombre);
+          return notaGuardada ? { ...materia, nota: notaGuardada.nota.toString() } : materia;
         });
-        if (!response.ok) throw new Error("Error al cargar materias");
-        const data = await response.json();
-        setMaterias(data);
-      } catch (error) {
-        console.error(error);
+        
+        setMaterias(materiasActualizadas);
       }
-    };
-    obtenerMaterias();
+
+    } catch (error) {
+      console.error('❌ Error cargando notas:', error);
+    }
+  };
+
+  // Cargar notas al iniciar
+  useEffect(() => {
+    cargarNotasDesdeBackend();
   }, []);
 
-  // Exportar a Excel
-  const exportarNotasAExcel = () => {
-    const datosParaExcel = materias.map((materia) => ({
-      ID: materia._id,
-      Año: materia.anio,
-      Materia: materia.nombre,
-      Correlativas: materia.correlativas,
-      Nota: materia.nota,
-      Estado: materia.estado,
-      Condición: materia.condicion,
-    }));
+  // Función para GUARDAR nota en MongoDB
+  const guardarNotaEnBackend = async (materia) => {
+    try {
+      console.log('🎯 [GUARDAR] Ejecutando guardarNotaEnBackend');
+      console.log('🎯 [GUARDAR] Materia:', materia.nombre);
+      console.log('🎯 [GUARDAR] Nota:', materia.nota);
 
-    const hoja = XLSX.utils.json_to_sheet(datosParaExcel);
-    const libro = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(libro, hoja, "Notas");
-    XLSX.writeFile(libro, "LibretaVirtual.xlsx");
+      // Solo guardar si hay una nota válida
+      if (!materia.nota || materia.nota.trim() === "" || isNaN(parseFloat(materia.nota))) {
+        console.log('🎯 [GUARDAR] No hay nota válida para guardar');
+        alert('❌ Ingresá una nota válida primero');
+        return;
+      }
+
+      const bodyToSend = {
+        materia: materia.nombre,
+        nota: parseFloat(materia.nota),
+        observacion: `Nota de ${materia.nombre}`,
+        fecha: new Date()
+      };
+
+      console.log('🎯 [GUARDAR] Enviando al backend:', bodyToSend);
+
+      const response = await fetch('http://localhost:3000/api/test-notas', {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(bodyToSend)
+      });
+
+      const result = await response.json();
+      console.log('🎯 [GUARDAR] Respuesta del backend:', result);
+
+      if (result.success) {
+        console.log('✅ [GUARDAR] Nota guardada en MongoDB');
+        alert(`✅ Nota de ${materia.nombre} guardada correctamente!`);
+        
+        // Recargar las notas después de guardar
+        cargarNotasDesdeBackend();
+      } else {
+        console.error('❌ [GUARDAR] Error:', result.error);
+        alert(`❌ Error al guardar: ${result.error}`);
+      }
+
+    } catch (error) {
+      console.error('❌ [GUARDAR] Error de conexión:', error);
+      alert('❌ Error de conexión con el servidor');
+    }
   };
 
   const toggleEdicion = (id, campo) => {
+    console.log('🎯 toggleEdicion - ID:', id, 'Campo:', campo);
     const clave = `${id}-${campo}`;
     setModoEdicion((prev) => ({
       ...prev,
@@ -51,180 +123,62 @@ function TablaDeNotas() {
     }));
   };
 
-  const evaluarCondicion = (materia, todasPromocionadas) => {
-    const estado = materia.estado;
-    if (estado === "Desaprobada-Recursar") return "-Recursar";
-    if (estado === "A final") return "Dar final";
-    if (estado === "Promocionada") return "Aprobada";
-    if (estado === "Valor incorrecto") return "-";
-    return todasPromocionadas ? "Disponible para cursar" : "Requiere Correlativas";
-  };
-
   const manejarCambio = (id, campo, valor) => {
+    console.log('🎯 manejarCambio - ID:', id, 'Campo:', campo, 'Valor:', valor);
     const nuevasMaterias = materias.map((materia) =>
-      materia._id === id ? { ...materia, [campo]: valor } : materia
+      materia.id === id ? { ...materia, [campo]: valor } : materia
     );
-
-    const materiaEditada = nuevasMaterias.find((m) => m._id === id);
-
-    if (campo === "nota") {
-      const notaNumerica = parseFloat(valor);
-      if (valor.trim() === "") {
-        materiaEditada.estado = "";
-      } else if (isNaN(notaNumerica) || notaNumerica > 10) {
-        materiaEditada.estado = "Valor incorrecto";
-      } else if (notaNumerica >= 7) {
-        materiaEditada.estado = "Promocionada";
-      } else if (notaNumerica >= 4) {
-        materiaEditada.estado = "A final";
-      } else {
-        materiaEditada.estado = "Desaprobada-Recursar";
-      }
-    }
-
-    nuevasMaterias.forEach((materia) => {
-      const idsCorrelativas = materia.correlativas
-        .split(",")
-        .map((id) => id.trim())
-        .filter((id) => id !== "-");
-
-      const notasCorrelativas = idsCorrelativas.map((id) => {
-        const correlativa = nuevasMaterias.find((m) => m._id === id);
-        return correlativa ? parseFloat(correlativa.nota) : null;
-      });
-
-      const todasPromocionadas = notasCorrelativas.every(
-        (nota) => nota !== null && nota >= 7 && nota < 11
-      );
-
-      materia.condicion = evaluarCondicion(materia, todasPromocionadas);
-    });
-
     setMaterias(nuevasMaterias);
   };
 
-  // Guardar una materia al backend
-  const guardarMateria = async (materia) => {
-    try {
-      const bodyToSend = {
-        nota: materia.nota,
-        estado: materia.estado,
-        correlativas: materia.correlativas,
-        condicion: materia.condicion
-      };
-
-      const response = await fetch(`http://localhost:3000/api/materias/${materia._id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(bodyToSend)
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("Error al guardar materia:", errorText);
-      } else {
-        console.log("Materia guardada:", materia.nombre);
-      }
-    } catch (error) {
-      console.error("Error al conectar con el backend:", error);
-    }
-  };
-
-  const renderTablaPorAnio = (anio, color, titulo) => (
-    <section className="tabla-materias">
-      <h3>{`${color} ${titulo}`}</h3>
-      <table>
+  return (
+    <div>
+      <h2>MI LIBRETA VIRTUAL</h2>
+      <p style={{ color: 'red', fontWeight: 'bold' }}>
+        🎯 Las notas se guardan en MongoDB y se cargan automáticamente
+      </p>
+      
+      <table border="1" style={{ width: '100%' }}>
         <thead>
           <tr>
-            <th>N°</th>
-            <th>Correlativa/s</th>
             <th>Materia</th>
             <th>Nota</th>
-            <th>Estado</th>
-            <th>Condición</th>
+            <th>Acción</th>
           </tr>
         </thead>
         <tbody>
-          {materias
-            .filter((materia) => materia.anio === anio)
-            .map((materia) => (
-              <tr key={materia._id}>
-                <td>{materia.id}</td>
-                <td>
-                  <div className="campo-editable">
-                    <input
-                      type="text"
-                      value={materia.correlativas}
-                      readOnly={!modoEdicion[`${materia._id}-correlativas`]}
-                      className={`campo-input ${modoEdicion[`${materia._id}-correlativas`] ? "editable" : "correlativas-bloqueado"}`}
-                      onChange={(e) => manejarCambio(materia._id, "correlativas", e.target.value)}
-                    />
-                    <button onClick={() => { toggleEdicion(materia._id, "correlativas"); guardarMateria(materia); }} className="lapiz-btn">
-                      {modoEdicion[`${materia._id}-correlativas`] ? "✔️" : "✏️"}
-                    </button>
-                  </div>
-                </td>
-                <td className="columna-grisada">{materia.nombre}</td>
-                <td>
-                  <div className="campo-editable">
-                    <input
-                      type="text"
-                      value={materia.nota}
-                      readOnly={!modoEdicion[`${materia._id}-nota`]}
-                      className={`campo-input ${modoEdicion[`${materia._id}-nota`] ? "editable" : "nota-bloqueada"}`}
-                      onChange={(e) => manejarCambio(materia._id, "nota", e.target.value)}
-                    />
-                    <button onClick={() => { toggleEdicion(materia._id, "nota"); guardarMateria(materia); }} className="lapiz-btn">
-                      {modoEdicion[`${materia._id}-nota`] ? "✔️" : "✏️"}
-                    </button>
-                  </div>
-                </td>
-                <td>
-                  <div className="campo-editable">
-                    <select
-                      value={materia.estado}
-                      onChange={(e) => manejarCambio(materia._id, "estado", e.target.value)}
-                      disabled={!modoEdicion[`${materia._id}-estado`]}
-                      className={`campo-input ${modoEdicion[`${materia._id}-estado`] ? "editable" : "estado-bloqueado"}`}
-                    >
-                      <option value="">-- Seleccionar estado --</option>
-                      <option value="Desaprobada-Recursar">Desaprobada-Recursar</option>
-                      <option value="A final">A final</option>
-                      <option value="Promocionada">Promocionada</option>
-                      <option value="Valor incorrecto">Valor incorrecto</option>
-                    </select>
-                    <button onClick={() => { toggleEdicion(materia._id, "estado"); guardarMateria(materia); }} className="lapiz-btn">
-                      {modoEdicion[`${materia._id}-estado`] ? "✔️" : "✏️"}
-                    </button>
-                  </div>
-                </td>
-                <td>
-                  <input
-                    type="text"
-                    value={materia.condicion}
-                    readOnly
-                    className="condicion-bloqueada"
-                  />
-                </td>
-              </tr>
-            ))}
+          {materias.map((materia) => (
+            <tr key={materia.id}>
+              <td>{materia.nombre}</td>
+              <td>
+                <input
+                  type="text"
+                  value={materia.nota}
+                  onChange={(e) => manejarCambio(materia.id, "nota", e.target.value)}
+                  placeholder="Ingresá nota"
+                />
+              </td>
+              <td>
+                <button 
+                  onClick={() => {
+                    console.log('🎯 BOTÓN GUARDAR para:', materia.nombre);
+                    guardarNotaEnBackend(materia);
+                  }}
+                  style={{
+                    background: 'green',
+                    color: 'white',
+                    padding: '5px 10px',
+                    border: 'none',
+                    borderRadius: '3px'
+                  }}
+                >
+                  💾 GUARDAR
+                </button>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
-    </section>
-  );
-
-  return (
-    <div>
-      <button onClick={exportarNotasAExcel} className="boton-exportar">
-        📤 Exportar a Excel
-      </button>
-
-      {renderTablaPorAnio(1, "📘", "1º Año Analisis de Sistemas - IFTS 4")}
-      {renderTablaPorAnio(2, "📗", "2º Año Analisis de Sistemas - IFTS 4")}
-      {renderTablaPorAnio(3, "📙", "3º Año Analisis de Sistemas - IFTS 4")}
     </div>
   );
 }

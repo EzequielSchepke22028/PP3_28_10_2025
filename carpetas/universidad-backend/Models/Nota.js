@@ -1,29 +1,21 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const notaSchema = new mongoose.Schema({
-  titulo: {
+  materia: {
     type: String,
-    required: true
+    required: true,
   },
-  contenido: {
+  nota: {
+    type: Number,
+    required: true,
+  },
+  observacion: {
     type: String,
-    required: true
   },
-  color: {
-    type: String,
-    default: '#ffd700'
+  fecha: {
+    type: Date,
+    default: Date.now,
   },
-  categoria: {
-    type: String,
-    default: 'General'
-  },
-  usuarioId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  }
-}, {
-  timestamps: true
 });
 
-module.exports = mongoose.model('Nota', notaSchema);
+module.exports = mongoose.model("Nota", notaSchema);
