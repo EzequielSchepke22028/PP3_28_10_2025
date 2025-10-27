@@ -34,7 +34,7 @@ const Notas = () => {
       console.log('Enviando nota al backend...');
       
       // PUERTO 3000 - CORRECTO
-      const response = await fetch('http://localhost:3000/api/crear', {
+      const response = await fetch('http://localhost:3000/api/test-notas', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

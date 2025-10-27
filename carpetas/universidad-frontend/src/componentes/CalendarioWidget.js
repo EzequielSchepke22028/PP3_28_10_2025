@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Calendar from "react-calendar";
 import 'react-calendar/dist/Calendar.css';
 import "./CalendarioWidget.css";
@@ -12,15 +12,70 @@ export default function CalendarioWidget() {
   const [nuevoVideoTitulo, setNuevoVideoTitulo] = useState("");
   const [nuevoVideoURL, setNuevoVideoURL] = useState("");
 
-  const agregarEvento = () => {
-    const fechaClave = fechaSeleccionada.toDateString();
-    const eventosActuales = eventos[fechaClave] || [];
-    const actualizados = {
-      ...eventos,
-      [fechaClave]: [...eventosActuales, nuevoEvento],
-    };
-    setEventos(actualizados);
-    setNuevoEvento("");
+  // Cargar eventos desde MongoDB al iniciar
+  const cargarEventosDesdeBackend = async () => {
+    try {
+      const response = await fetch('http://localhost:3000/api/test-cargar-eventos');
+      const result = await response.json();
+
+      if (result.success) {
+        // Organizar eventos por fecha
+        const eventosOrganizados = {};
+        result.data.forEach(evento => {
+          const fechaClave = new Date(evento.fecha).toDateString();
+          if (!eventosOrganizados[fechaClave]) {
+            eventosOrganizados[fechaClave] = [];
+          }
+          eventosOrganizados[fechaClave].push(evento.titulo);
+        });
+        setEventos(eventosOrganizados);
+      }
+    } catch (error) {
+      console.error('Error cargando eventos:', error);
+    }
+  };
+
+  useEffect(() => {
+    cargarEventosDesdeBackend();
+  }, []);
+
+  const agregarEvento = async () => {
+    if (!nuevoEvento.trim()) return;
+
+    try {
+      const response = await fetch('http://localhost:3000/api/test-eventos', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          titulo: nuevoEvento,
+          fecha: fechaSeleccionada,
+          descripcion: "Evento del calendario"
+        })
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        // Actualizar estado local
+        const fechaClave = fechaSeleccionada.toDateString();
+        const eventosActuales = eventos[fechaClave] || [];
+        const actualizados = {
+          ...eventos,
+          [fechaClave]: [...eventosActuales, nuevoEvento],
+        };
+        setEventos(actualizados);
+        setNuevoEvento("");
+        alert('✅ Evento guardado en MongoDB!');
+      } else {
+        alert('❌ Error al guardar evento: ' + result.error);
+      }
+
+    } catch (error) {
+      console.error('Error de conexión:', error);
+      alert('Error de conexión con el servidor');
+    }
   };
 
   const extraerVideoID = (url) => {

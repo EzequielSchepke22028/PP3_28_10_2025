@@ -1,44 +1,73 @@
-.nota {
+.bloc-notas {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
   background: white;
-  padding: 1.5rem 2rem;
-  margin-bottom: 2rem;
   border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
-.nota h2 {
-  font-size: 1.8rem;
-  margin-bottom: 0.5rem;
+.cargando {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+  font-style: italic;
 }
 
-.nota .fecha {
-  color: #7f8c8d;
-  font-size: 0.95rem;
-  margin-bottom: 1rem;
+.titulo-input {
+  width: 100%;
+  padding: 12px;
+  font-size: 18px;
+  border: 2px solid #ddd;
+  border-radius: 5px;
+  margin-bottom: 15px;
 }
 
-.formato {
-  display: flex;
-  gap: 0.5rem;
-  margin: 1rem 0;
-  justify-content: flex-start;
-  color: rgb(55, 17, 209);
-}
-
-.formato button {
-  padding: 0.4rem 0.8rem;
-  font-weight: bold;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  color: rgb(0, 0, 0);
-  transition: background-color 0.3s ease;
-  
+.textarea-contenido {
+  width: 100%;
+  padding: 15px;
+  font-size: 16px;
+  border: 2px solid #ddd;
+  border-radius: 5px;
+  resize: vertical;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+  min-height: 300px;
 }
 
 .acciones {
   display: flex;
-
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
 }
 
+.btn-guardar, .btn-limpiar, .btn-recargar {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
 
+.btn-guardar {
+  background: #28a745;
+  color: white;
+}
+
+.btn-limpiar {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-recargar {
+  background: #17a2b8;
+  color: white;
+}
+
+.contador-caracteres {
+  text-align: right;
+  color: #666;
+  font-size: 14px;
+  margin-top: 10px;
+}

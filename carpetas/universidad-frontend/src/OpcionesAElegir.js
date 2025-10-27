@@ -6,8 +6,6 @@ import CalendarioWidget from "./componentes/CalendarioWidget";
 import "./OpcionesAElegir.css";
 
 export default function OpcionesAElegir() {
-  console.log("🎯 OPCIONESAELEGIR - Este componente SÍ se está ejecutando");
-
   return (
     <div className="educativa-layout">
       <aside className="sidebar">
@@ -15,7 +13,6 @@ export default function OpcionesAElegir() {
       </aside>
 
       <main className="contenido">
-        <h1 style={{color: 'red', fontSize: '30px'}}>🎯 ¿SE VE ESTE TEXTO?</h1>
         <TablaDeNotas />
       </main>
 
