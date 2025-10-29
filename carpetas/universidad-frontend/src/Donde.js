@@ -1,8 +1,8 @@
 import './Donde.css';
-import { useNavigate } from 'react-router-dom';
+//import { useNavigate } from 'react-router-dom';
 
 function Donde() {
-  const navigate = useNavigate();
+//  const navigate = useNavigate();
 
   return (
     <div className="IFTS-info">
