@@ -1,8 +1,8 @@
 import React from "react";
-import Sidebar from "./componentes/Sidebar";
-import NotaEducativa from "./componentes/NotaEducativa";
+import Sidebar from "./components/Sidebar";
+import NotaEducativa from "./components/NotaEducativa";
 import TablaDeNotas from "./TablaDeNotas";
-import CalendarioWidget from "./componentes/CalendarioWidget";
+import CalendarioWidget from "./components/CalendarioWidget";
 import "./OpcionesAElegir.css";
 
 export default function OpcionesAElegir() {
@@ -15,7 +15,7 @@ export default function OpcionesAElegir() {
       <main className="contenido">
         <TablaDeNotas />
       </main>
-
+    
       <CalendarioWidget />
     </div>
   );
