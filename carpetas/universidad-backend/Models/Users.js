@@ -1,3 +1,4 @@
+    //Esta ok
     //Aquí definís los campos: failedAttempts, isBlocked
 
     const mongoose = require("mongoose");//- Carga la librería mongoose, que te permite definir esquemas y modelos para interactuar con MongoDB de forma estructurada.

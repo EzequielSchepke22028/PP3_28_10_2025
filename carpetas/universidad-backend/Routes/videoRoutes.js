@@ -1,5 +1,14 @@
 const express = require('express');
 const router = express.Router();
+const { createVideo, getVideosByUser } = require('../Controllers/videoController');
+
+router.post('/', createVideo);
+router.get('/', getVideosByUser);
+
+module.exports = router;
+
+/*const express = require('express');
+const router = express.Router();
 const Video = require('../Models/Video');
 
 router.post('/', async (req, res) => {
@@ -23,4 +32,4 @@ router.get('/', async (req, res) => {
   }
 });
 
-module.exports = router;
+module.exports = router;*/
